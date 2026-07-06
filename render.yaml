@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: camping-trivia
+    runtime: node
+    plan: free
+    buildCommand: npm run setup && npm run build
+    startCommand: npm run start --prefix server

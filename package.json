@@ -1,0 +1,15 @@
+{
+  "name": "camping-trivia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Campfire cook-off trivia - a hostable camping food trivia game for team meetings",
+  "scripts": {
+    "setup": "npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n server,client -c yellow,cyan \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix client",
+    "start": "npm run build --prefix client && npm run start --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
