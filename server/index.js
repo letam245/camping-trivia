@@ -153,7 +153,7 @@ app.post("/api/reveal", (req, res) => {
   res.json(publicState());
 });
 
-const MAIN_ROUNDS = 10; // questions 11-12 are the tie-breaker round
+const MAIN_ROUNDS = 11; // the last two questions are the tie-breaker round
 
 // Players tied at the Nth-highest pre-tiebreak score (0 = highest, 1 = second-highest).
 function tbGroup(rankIdx) {
