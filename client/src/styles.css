@@ -136,7 +136,9 @@ input:focus { outline: 2px solid var(--ember); outline-offset: 1px; }
 .chip button:hover { color: var(--fire); }
 
 /* postcard question card */
-.postcard { display: flex; gap: 26px; align-items: flex-start; }
+.postcard { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+/* Reveal info sits below the art + question, one full-width row. */
+.postcard .revealbox { flex-basis: 100%; }
 .art {
   position: relative;
   flex: 0 0 190px;
@@ -158,7 +160,16 @@ input:focus { outline: 2px solid var(--ember); outline-offset: 1px; }
   border-radius: 8px;
   transform: rotate(6deg);
 }
-.qbody { flex: 1; min-width: 0; }
+.qbody {
+  flex: 1;
+  min-width: 0;
+  /* Match the art's height and center question/choices vertically. */
+  align-self: stretch;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 .timer-row { display: flex; align-items: flex-start; gap: 14px; }
 .question { flex: 1; font-size: clamp(19px, 2.6vw, 24px); font-weight: 700; margin: 2px 0 16px; line-height: 1.4; }
 .timer {
@@ -212,6 +223,8 @@ input:focus { outline: 2px solid var(--ember); outline-offset: 1px; }
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
+/* Choices stay hidden until the host starts the timer. */
+.opts-blurred .opt { filter: blur(7px); user-select: none; pointer-events: none; }
 .opt:hover:not(:disabled) { background: var(--pine-2); border-color: var(--cream-dim); }
 .opt:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 .opt .letter {
@@ -219,8 +232,9 @@ input:focus { outline: 2px solid var(--ember); outline-offset: 1px; }
   font-size: 14px;
   color: var(--ember);
 }
-.opt.selected { border-color: var(--ember); background: rgba(229, 113, 80, 0.16); }
-.opt.selected .letter { color: var(--ember); }
+/* Dark-green cue for the player's pick; the bright green highlight only
+   appears at reveal (.correct). */
+.opt.selected { border-color: #1a4e3d; background: rgba(26, 78, 61, 0.14); }
 .opt.correct { border-color: var(--moss); background: rgba(143, 214, 188, 0.16); }
 .opt.correct .letter { color: var(--moss); }
 .opt.wrong { border-color: var(--fire); background: rgba(229, 113, 80, 0.16); }

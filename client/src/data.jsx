@@ -106,5 +106,14 @@ export const PICS = [
 		<path d='M77 46 l15 -13 l-4 15 l4 13 l-15 -11z' fill='#2E6DA4' />
 		<circle cx='31' cy='46' r='3.2' fill='#12314F' />
 		<path d='M40 40 q11 -4 21 0 M38 54 q13 5 26 0' stroke='#2E6DA4' strokeWidth='2.8' fill='none' strokeLinecap='round' />
+	</Art>,
+	// 14. Stack of buttermilk pancakes
+	<Art key='pancakes'>
+		<ellipse cx='50' cy='72' rx='32' ry='9' fill='#C98A3B' />
+		<ellipse cx='50' cy='63' rx='30' ry='9' fill='#F2A33C' />
+		<ellipse cx='50' cy='54' rx='31' ry='9' fill='#C98A3B' />
+		<ellipse cx='50' cy='45' rx='29' ry='9' fill='#F2A33C' />
+		<path d='M36 42 q4 8 -2 14 M50 40 q4 8 -2 14 M64 42 q4 8 -2 14' stroke='#8A4A2B' strokeWidth='3.5' fill='none' strokeLinecap='round' />
+		<rect x='42' y='28' width='16' height='10' rx='2.5' fill='#F6EFDC' stroke='#C9BFA6' strokeWidth='2' />
 	</Art>
 ];

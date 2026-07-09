@@ -118,7 +118,7 @@ function GameView({ gs, playerId, act }) {
 	const isAdminName = (n) =>
 		String(n || '')
 			.trim()
-			.toLowerCase() === 'tammy host';
+			.toLowerCase() === 'host';
 	const sorted = gs.players
 		.filter((p) => !isAdminName(p.name))
 		.sort((a, b) => b.score - a.score);
@@ -141,19 +141,13 @@ function GameView({ gs, playerId, act }) {
 
 	useEffect(() => {
 		clearInterval(tickRef.current);
-		if (gs.phase !== 'question' || gs.timeLeft === null) {
+		if (gs.phase !== 'reading' || gs.timeLeft === null) {
 			setTimeLeft(null);
 			return;
 		}
 		setTimeLeft(gs.timeLeft);
 		tickRef.current = setInterval(() => {
-			setTimeLeft((t) => {
-				if (t !== null && t > 0) {
-					if (t === 1 && isAdmin) act('/reveal', { playerId }); // time's up — reveal immediately
-					return t - 1;
-				}
-				return t;
-			});
+			setTimeLeft((t) => (t !== null && t > 0 ? t - 1 : t));
 		}, 1000);
 		return () => clearInterval(tickRef.current);
 	}, [gs.phase, gs.cur, gs.timeLeft]);
@@ -191,7 +185,7 @@ function GameView({ gs, playerId, act }) {
 							</button>
 						) : (
 							<span className='muted small'>
-								Waiting for Tammy to start the game…
+								Waiting for the Host to start the game…
 							</span>
 						)}
 						<span className='muted'>
@@ -205,8 +199,9 @@ function GameView({ gs, playerId, act }) {
 				<section className='card center tiebreak'>
 					<h2>Tie-breaker round!</h2>
 					<p className='muted'>
-						Question 1 settles the tie for first place, question 2 settles the
-						tie for second. First correct answer wins the point.
+						Question 1: the top players compete for 1st place. Question 2: the
+						rest compete for 2nd. Question 3: whoever is left competes for
+						3rd. First correct answer wins.
 					</p>
 					<p className='question'>
 						Tied at {topScore} pts:{' '}
@@ -220,17 +215,28 @@ function GameView({ gs, playerId, act }) {
 						</button>
 					) : (
 						<p className='muted small'>
-							Waiting for Tammy to start the tie-breaker…
+							Waiting for the Host to start the tie-breaker…
 						</p>
 					)}
 				</section>
 			)}
 
-			{(gs.phase === 'question' || gs.phase === 'reveal') && q && (
+			{(gs.phase === 'reading' ||
+				gs.phase === 'question' ||
+				gs.phase === 'reveal') &&
+				q && (
 				<>
+					{gs.cur === 0 && (
+						<p className='tiebreak-label'>
+							Practice question · host only, no points
+						</p>
+					)}
 					{gs.cur >= 11 && (
 						<p className='tiebreak-label'>
-							Tie-breaker · question {gs.cur - 10} of 2
+							Tie-breaker · question {gs.cur - 10} of 3
+							{gs.tbPlayers && gs.tbPlayers.length > 0
+								? ` — ${gs.tbPlayers.join(', ')}`
+								: ''}
 						</p>
 					)}
 					<section
@@ -238,27 +244,32 @@ function GameView({ gs, playerId, act }) {
 						<div className='art'>
 							{PICS[gs.cur]}
 							<span className='stamp'>
-								{gs.cur >= 11 ? `TB ${gs.cur - 10}/2` : `${gs.cur}/10`}
+								{gs.cur === 0
+									? 'Practice'
+									: gs.cur >= 11
+										? `TB ${gs.cur - 10}/3`
+										: `${gs.cur}/10`}
 							</span>
 						</div>
 						<div className='qbody'>
 							{timeLeft !== null && (
 								<div className='timer-bar-track'>
 									<div
-										className={`timer-bar-fill ${timeLeft <= 10 ? 'urgent' : ''}`}
-										style={{ width: `${(timeLeft / 20) * 100}%` }}
+										className={`timer-bar-fill ${timeLeft <= 5 ? 'urgent' : ''}`}
+										style={{ width: `${(timeLeft / 10) * 100}%` }}
 									/>
 								</div>
 							)}
 							<div className='timer-row'>
 								<p className='question'>{q.q}</p>
 								{timeLeft !== null && (
-									<div className={`timer ${timeLeft <= 10 ? 'urgent' : ''}`}>
+									<div className={`timer ${timeLeft <= 5 ? 'urgent' : ''}`}>
 										{timeLeft}
 									</div>
 								)}
 							</div>
-							<div className='opts'>
+							<div
+								className={`opts ${gs.phase === 'reading' ? 'opts-blurred' : ''}`}>
 								{q.opts.map((o, i) => {
 									let cls = '';
 									if (gs.phase === 'reveal') {
@@ -271,7 +282,11 @@ function GameView({ gs, playerId, act }) {
 										<button
 											key={i}
 											className={`opt ${cls}`}
-											disabled={gs.phase === 'reveal' || !isContender}
+											disabled={
+												gs.phase !== 'question' ||
+												!isContender ||
+												(gs.cur === 0 && !isAdmin)
+											}
 											onClick={() => act('/answer', { playerId, optIdx: i })}>
 											<span className='letter'>{'ABC'[i]}</span>
 											{o}
@@ -280,14 +295,20 @@ function GameView({ gs, playerId, act }) {
 								})}
 							</div>
 
+							{gs.phase === 'reading' && (
+								<div className='question-footer'>
+									<span className='muted small'>
+										Read the question — answers unlock when the timer hits
+										zero!
+									</span>
+								</div>
+							)}
+
 							{gs.phase === 'question' && (
 								<div className='question-footer'>
 									<span className='muted small'>
 										{!isContender &&
-											'Spectating — only tied players can answer. '}
-										{Object.keys(gs.answers).length} /{' '}
-										{gs.tbPlayers ? gs.tbPlayers.length : gs.players.length}{' '}
-										answered
+											'Spectating — only tied players can answer.'}
 									</span>
 									{isAdmin && (
 										<button
@@ -299,39 +320,49 @@ function GameView({ gs, playerId, act }) {
 								</div>
 							)}
 
-							{gs.phase === 'reveal' && (
-								<div className='revealbox'>
-									{gs.winner && (
-										<p className='winner-banner'>
-											🏆 {gs.winner} got it first!
-										</p>
-									)}
-									{myAnswer === undefined ? (
-										<p className='muted small'>
-											{gs.winner ? '' : "Time's up!"}
-										</p>
-									) : myAnswer !== q.correctAnswer ? (
-										<p style={{ color: 'var(--fire)', fontWeight: 500 }}>
-											Not quite.
-										</p>
-									) : null}
-									<p className='muted small'>{q.fact}</p>
-									{isAdmin ? (
-										<button
-											className='btn primary big'
-											onClick={() => act('/next', { playerId })}>
-											{gs.cur === gs.total - 1
-												? 'Finish game'
-												: 'Next question'}
-										</button>
-									) : (
-										<p className='muted small'>
-											Waiting for Tammy to continue…
-										</p>
-									)}
-								</div>
-							)}
 						</div>
+
+						{gs.phase === 'reveal' && (
+							<div className='revealbox'>
+								{gs.winner && (
+									<p className='winner-banner'>
+										🏆 {gs.winner} got it first!
+									</p>
+								)}
+								{myAnswer === undefined ? (
+									<p className='muted small'>
+										{gs.winner || gs.cur === 0 ? '' : "Time's up!"}
+									</p>
+								) : myAnswer !== q.correctAnswer ? (
+									<p style={{ color: 'var(--fire)', fontWeight: 500 }}>
+										Not quite.
+									</p>
+								) : null}
+								<p className='muted small'>Fun fact: {q.fact}</p>
+								{isAdmin ? (
+									<div className='row'>
+										{gs.cur < gs.total - 1 && (
+											<button
+												className='btn primary big'
+												onClick={() => act('/next', { playerId })}>
+												{gs.cur === 10 ? 'Tie-breaker' : 'Next question'}
+											</button>
+										)}
+										{gs.cur >= 11 && (
+											<button
+												className='btn big'
+												onClick={() => act('/finish', { playerId })}>
+												Show result
+											</button>
+										)}
+									</div>
+								) : (
+									<p className='muted small'>
+										Waiting for the Host to continue…
+									</p>
+								)}
+							</div>
+						)}
 					</section>
 
 					<section className='card'>

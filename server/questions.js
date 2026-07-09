@@ -65,7 +65,7 @@ module.exports = [
 			'Brownie or cake batter'
 		],
 		a: 2,
-		fact: 'Ancient Egyptians used the marsh mallow plant - hence the name.'
+		fact: "Some campers swear the best part isn't the cake at all — it's the thin layer where the batter meets the caramelized white pith, which turns into something like an accidental chocolate-orange truffle."
 	},
 	{
 		q: "What is a 'walking taco'?",
@@ -88,5 +88,11 @@ module.exports = [
 		opts: ['Tuna', 'Trout', 'Catfish'],
 		a: 1,
 		fact: 'Fresh trout with butter in a foil packet is a backcountry legend.'
+	},
+	{
+		q: 'In buttermilk pancakes, the buttermilk reacts with which ingredient to make them fluffy?',
+		opts: ['Baking power', 'Yeast', 'Baking soda'],
+		a: 2,
+		fact: "Acid plus base makes carbon dioxide bubbles -instant lift. Baking powder already contains its own acid and doesn't need buttermilk, while baking soda is pure base waiting for an acid partner. That's precisely why buttermilk pancake recipes call for soda"
 	}
 ];
